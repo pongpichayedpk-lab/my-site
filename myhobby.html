@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <title>myhobby</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --bg: #F2EFE4;
+      --surface: #E6DFC5;
+      --ink: #a778f2;
+      --accent: #7648A3;
+    }
+    
+    body {
+      margin: 0;
+      font-family: "Prompt", Tahoma, sans-serif;
+      line-height: 1.6;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    
+    header, main, footer {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    
+    h1, h2 { 
+      color: var(--accent); 
+    }
+    
+    .card {
+      background: var(--surface);
+      padding: 16px;
+      border: 1px solid #e7dccd;
+      border-radius: 12px;
+    }
+    
+    img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 12px;
+    }
+    
+    nav {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    
+    nav a {
+      color: var(--accent);
+      padding: 6px 14px;
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      text-decoration: none;
+    }
+    
+    nav a:hover {
+      background: var(--accent);
+      color: var(--surface);
+    }
+  </style>
+</head>
+  
+<body>
+  <header>
+    <h1>Drawing with me</h1>
+    <p>ชวนเพื่อนมาวาดรูป จากเด็ก ม.4 ที่ชอบการวาดรูป</p>
+    <nav>
+      <a href="#about">แนะนำ</a>
+      <a href="#tips">เคล็ดลับ</a>
+      <a href="#gallery">รูปภาพ</a>
+      <a href="#faq">คำถาม</a>
+    </nav>
+  </header>
+ 
+  <section id="tips">
+    <h2>เคล็ดลับวาดรูปเก่งง่าย ๆ</h2>
+    <div class="cards">
+      <article class="card">
+        <h3>ฝึกฝนบ่อยๆ</h3>
+        <p>ศึกษาและฝึกฝนจากอินเตอร์เน็ต วาดรูปแล้วสนุกไปกับมัน</p>
+      </article>
+    </div>
+  </section>
+ 
+  <section id="gallery">
+    <h2>รูปภาพ</h2>
+    <div class="cards">
+      <article class="card">
+        <img 
+        src="https://pongpichayedpk-lab.github.io/my-site/Drawing.jpg" alt="Drawing" width="480"
+        >
+        <h3></h3>
+        <p></p>
+      </article>
+    </div>
+  </section>
+ 
+  <section id="faq">
+    <h2>คำถาม</h2>
+    <div class="cards">
+      <article class="card">
+        <h3>ต้องฝึกฝนบ่อยแค่ไหน</h3>
+        <p id="faqAnswer">ไม่จำเป็นต้องบ่อยแต่ทักษะต้องใช้เวลา ความสม่ำเสมอจึงเป็นสิ่งจำเป็นและอย่าฝืนตัวเองในวันที่เหนื่อย</p>
+      </article>
+    </div>
+  </section>
+  
+  <main>
+    <section id="about">
+      <h2>ทำไมถึงชอบวาดรูป</h2>
+      <p>-เริ่มจากวาดรูปด้วยตัวเองตอนเด็ก แล้วสามารถลดความเครียดและสร้างความสุขได้</p>
+    </section>
+  </main>
+  
+  <footer>
+    <p>จัดทำโดย นายพงษ์พิชเญศ พันธุสิทธิ์เสรี ชั้น 4/2 เลขที่ 17</p>
+  </footer>
+</body>
+</html>
