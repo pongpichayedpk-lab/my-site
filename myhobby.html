@@ -138,12 +138,12 @@
   </section>
   
   <section id="bmi">
-      <h2>คำนวณ BMI</h2>
-      <p>กรอกน้ำหนักและส่วนสูง แล้วกดปุ่ม</p>
-      <label>น้ำหนัก (กิโลกรัม) <input id="weight" type="number" placeholder="เช่น 50"></label>
-      <label>ส่วนสูง (เซนติเมตร) <input id="height" type="number" placeholder="เช่น 160"></label>
-      <button id="bmiBtn" class="btn">คำนวณ</button>
-      <p id="bmiResult"></p>
+      <h2>คำนวณเวลาวาดรูปในเวลาว่า</h2>
+      <p>กรอกเวลาที่ว่างต่อวันแล้วกดปุ่ม</p>
+      <label>เวลาที่ว่าง (นาที/วัน) <input id="time" type="number" placeholder="เช่น 120"></label>
+      <label>อยากวาดรูปเป็นกี่เปอร์เซ็นของเวลาว่าง (%)<input id="percent" type="number" placeholder="เช่น 50"></label>
+      <button id="DrawtimeBtn" class="btn">คำนวณ</button>
+      <p id="DrawtimeResult"></p>
   </section>
  
   <section id="gallery">
@@ -190,15 +190,15 @@
     themeBtn.addEventListener("click", function () {
       document.body.classList.toggle("dark");
     });
-    const bmiBtn = document.querySelector("#bmiBtn");
-    const weightInput = document.querySelector("#weight");
-    const heightInput = document.querySelector("#height");
-    const bmiResult = document.querySelector("#bmiResult");
-    bmiBtn.addEventListener("click", function () {
-      const weight = Number(weightInput.value);
-      const height = Number(heightInput.value) / 100;
-      const bmi = weight / (height * height);
-      bmiResult.textContent = "BMI ของคุณคือ " + bmi.toFixed(1);
+    const DrawtimeBtn = document.querySelector("#DrawtimeBtn");
+    const timeInput = document.querySelector("#time");
+    const percentInput = document.querySelector("#percent");
+    const DrawtimeResult = document.querySelector("#DrawtimeResult");
+    DrawtimeBtn.addEventListener("click", function () {
+      const time = Number(timeInput.value);
+      const percent = Number(percentInput.value) / 100;
+      const Drawtime = time * percent;
+      DrawtimeResult.textContent = "ใช้เวลาวาดรูป " + Drawtime.toFixed(0) +  " นาที ";
     });
   </script>
 </body>
