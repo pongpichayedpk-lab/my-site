@@ -170,11 +170,6 @@
         <button id="faqBtn" class="btn" aria-expanded="false">ดูคำตอบ</button>
         <p id="faqAnswer" class="hidden">ไม่จำเป็นต้องบ่อยแต่ทักษะต้องใช้เวลา ความสม่ำเสมอจึงเป็นสิ่งจำเป็นและอย่าฝืนตัวเองในวันที่เหนื่อย</p>
       </article>
-      <article class="card">
-        <h3>ต้องฝึกฝนบ่อยแค่ไหน</h3>
-        <button id="faq1Btn" class="btn" aria-expanded="false">ดูคำตอบ</button>
-        <p id="faqAnswer1" class="hidden">ไม่จำเป็นต้องบ่อยแต่ทักษะต้องใช้เวลา ความสม่ำเสมอจึงเป็นสิ่งจำเป็นและอย่าฝืนตัวเองในวันที่เหนื่อย</p>
-      </article>
     </div>
   </section>
   
@@ -195,15 +190,12 @@
     faqBtn.addEventListener("click", function () {
       faqAnswer.classList.toggle("hidden");
     });
-    const faq1Btn = document.querySelector("#faq1Btn");
-    const faq1Answer = document.querySelector("#faq1Answer");
-    faq1Btn.addEventListener("click", function () {
-      faq1Answer.classList.toggle("hidden");
-    });
+    
     const themeBtn = document.querySelector("#themeBtn");
     themeBtn.addEventListener("click", function () {
       document.body.classList.toggle("dark");
     });
+    
     const DrawtimeBtn = document.querySelector("#DrawtimeBtn");
     const timeInput = document.querySelector("#time");
     const percentInput = document.querySelector("#percent");
