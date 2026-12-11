@@ -5,7 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>myhobby</title>
   <style>
-    * { box-sizing: border-box; }
+    * { 
+      box-sizing: border-box; 
+    }
+    
     :root {
       --bg: #F2EFE4;
       --surface: #E6DFC5;
@@ -88,10 +91,11 @@
       border-radius: 8px;
       font: inherit;
       cursor: pointer;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
     
-    .hidden { display: none; 
+    .hidden { 
+      display: none; 
     }
     
     body.dark {
@@ -114,7 +118,7 @@
     <nav>
       <a href="#about">แนะนำ</a>
       <a href="#tips">เคล็ดลับ</a>
-      <a href="#bmi">คำนวนเวลาว่าง</a>
+      <a href="#bmi">BMI</a>
       <a href="#gallery">รูปภาพ</a>
       <a href="#faq">คำถาม</a>
     </nav>
@@ -139,7 +143,7 @@
   </section>
   
   <section id="bmi">
-      <h2>คำนวณเวลาวาดรูปในเวลาว่าง</h2>
+      <h2>คำนวณเวลาวาดรูปในเวลาว่า</h2>
       <p>กรอกเวลาที่ว่างต่อวันแล้วกดปุ่ม</p>
       <label>เวลาที่ว่าง (นาที/วัน) <input id="time" type="number" placeholder="เช่น 120"></label>
       <label>อยากวาดรูปเป็นกี่เปอร์เซ็นของเวลาว่าง (%)<input id="percent" type="number" placeholder="เช่น 50"></label>
@@ -166,6 +170,11 @@
         <button id="faqBtn" class="btn" aria-expanded="false">ดูคำตอบ</button>
         <p id="faqAnswer" class="hidden">ไม่จำเป็นต้องบ่อยแต่ทักษะต้องใช้เวลา ความสม่ำเสมอจึงเป็นสิ่งจำเป็นและอย่าฝืนตัวเองในวันที่เหนื่อย</p>
       </article>
+      <article class="card">
+        <h3>ต้องฝึกฝนบ่อยแค่ไหน</h3>
+        <button id="faq1Btn" class="btn" aria-expanded="false">ดูคำตอบ</button>
+        <p id="faqAnswer1" class="hidden">ไม่จำเป็นต้องบ่อยแต่ทักษะต้องใช้เวลา ความสม่ำเสมอจึงเป็นสิ่งจำเป็นและอย่าฝืนตัวเองในวันที่เหนื่อย</p>
+      </article>
     </div>
   </section>
   
@@ -185,6 +194,11 @@
     faqBtn.addEventListener("click", function () {
       faqAnswer.classList.toggle("hidden");
     });
+    const faq1Btn = document.querySelector("#faq1Btn");
+    const faq1Answer = document.querySelector("#faq1Answer");
+    faq1Btn.addEventListener("click", function () {
+      faq1Answer.classList.toggle("hidden");
+    });
     const themeBtn = document.querySelector("#themeBtn");
     themeBtn.addEventListener("click", function () {
       document.body.classList.toggle("dark");
@@ -199,6 +213,9 @@
       const Drawtime = time * percent;
       DrawtimeResult.textContent = "ใช้เวลาวาดรูป " + Drawtime.toFixed(0) +  " นาที ";
     });
+  </script>
+</body>
+</html>
   </script>
 </body>
 </html>
