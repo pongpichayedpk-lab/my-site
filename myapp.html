@@ -3,50 +3,149 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>บันทึกออกกำลังกาย</title>
+  <title>บันทึกการเรียนด้วยตัวเอง</title>
   <style>
-    body { font-family: sans-serif; background: #f0fdf4; color: #1f2937; padding: 20px; }
-    .card { background: white; border-radius: 12px; padding: 16px 20px; max-width: 420px; }
+    body { font-family: sans-serif; background: #f0fdf4; color: #1f2937; padding: 20px; margin: 0; }
+    .container { max-width: 720px; margin: 0 auto; }
+    .card { background: white; border-radius: 12px; padding: 18px 20px; margin-bottom: 16px; box-shadow: 0 2px 8px #0000000d; }
     h1 { color: #15803d; font-size: 24px; margin: 0 0 12px; }
+    h2 { color: #15803d; font-size: 19px; margin: 0 0 12px; }
     label { display: block; margin: 8px 0; }
-    input, select, textarea { font: inherit; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 8px; }
+    input, select { font: inherit; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 8px; }
     button { background: #15803d; color: white; border: 0; border-radius: 8px; padding: 8px 16px; font: inherit; cursor: pointer; margin: 6px 6px 0 0; }
+    button:hover { background: #166534; }
     #result { font-weight: bold; }
     input[type=number] { width: 90px; }
+    #username { width: min(100%, 320px); box-sizing: border-box; }
     .goal { color: #15803d; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid #e2e8f0; }
+    th { background: #f0fdf4; color: #166534; }
+    .empty { color: #64748b; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>บันทึกการเรียนด้วยตัวเอง</h1>
-    <label>กิจกรรม
-      <select id="activity">
-        <option>อ่านหนังสือ</option>
-        <option>ฝึกทำโจทย์</option>
-        <option>ทำสรุปเนื้อหา</option>
-        <option>เรียนคอร์สเรียน</option>
-      </select>
-    </label>
-    <label>กี่นาที <input id="minutes" type="number" min="1"></label>
-    <button id="addBtn">บันทึก</button>
-    <button id="resetBtn">เริ่มสัปดาห์ใหม่</button>
-    <p id="total"></p>
-    <p id="last"></p>
-    <p id="count"></p>
-    <p id="message"></p>
-  </div>
+  <main class="container">
+    <section class="card">
+      <h1>บันทึกการเรียนด้วยตัวเอง</h1>
+      <label for="username">ชื่อผู้ใช้</label>
+      <input id="username" type="text" placeholder="ใส่ชื่อของคุณ" autocomplete="name">
+    </section>
+
+    <section class="card">
+      <h2>บันทึกการเรียนสัปดาห์นี้</h2>
+      <label>กิจกรรม
+        <select id="activity">
+          <option>อ่านหนังสือ</option>
+          <option>ฝึกทำโจทย์</option>
+          <option>ทำสรุปเนื้อหา</option>
+          <option>เรียนคอร์สเรียน</option>
+        </select>
+      </label>
+      <label>กี่นาที <input id="minutes" type="number" min="1" step="1"></label>
+      <button id="addBtn">บันทึก</button>
+      <button id="resetBtn">เริ่มสัปดาห์ใหม่</button>
+      <p id="total"></p>
+      <p id="last"></p>
+      <p id="count"></p>
+      <p id="message" aria-live="polite"></p>
+    </section>
+
+    <section class="card">
+      <h2>ตารางบันทึกแต่ละสัปดาห์</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>สัปดาห์</th>
+              <th>เวลารวม (นาที)</th>
+              <th>จำนวนครั้ง</th>
+            </tr>
+          </thead>
+          <tbody id="weeklyRows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
 
   <script>
-    const goal = 300;   // เป้าหมาย 300 นาทีต่อสัปดาห์
+    const goal = 300;
     const totalEl = document.querySelector("#total");
     const lastEl = document.querySelector("#last");
     const message = document.querySelector("#message");
     const countEl = document.querySelector("#count");
+    const weeklyRows = document.querySelector("#weeklyRows");
+    const usernameInput = document.querySelector("#username");
 
-    // ดึงข้อมูลเดิม: localStorage เก็บเป็นข้อความ จึงใช้ Number และถ้ายังไม่มี (null) ให้เป็น 0
     let total = Number(localStorage.getItem("totalMinutes")) || 0;
     let last = localStorage.getItem("lastActivity") || "-";
     let count = Number(localStorage.getItem("count")) || 0;
+    let username = localStorage.getItem("username") || "";
+    let history = JSON.parse(localStorage.getItem("weeklyHistory") || "[]");
+
+    function mondayOf(date) {
+      const monday = new Date(date);
+      monday.setHours(0, 0, 0, 0);
+      monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+      return monday;
+    }
+
+    function dateLabel(startValue) {
+      const start = new Date(startValue);
+      const end = new Date(start);
+      end.setDate(end.getDate() + 6);
+      const format = date => date.toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" });
+      return format(start) + " – " + format(end);
+    }
+
+    let weekStart = localStorage.getItem("weekStart") || mondayOf(new Date()).toISOString();
+    const currentWeekStart = mondayOf(new Date()).toISOString();
+
+    function saveHistory() {
+      localStorage.setItem("weeklyHistory", JSON.stringify(history));
+    }
+
+    function archiveCurrentWeek() {
+      if (total > 0 || count > 0) {
+        history.unshift({ weekStart, total, count });
+        saveHistory();
+      }
+    }
+
+    // ถ้าเปิดหน้าเว็บในสัปดาห์ใหม่ ให้เก็บข้อมูลสัปดาห์ก่อนเข้าประวัติอัตโนมัติ
+    if (weekStart !== currentWeekStart) {
+      archiveCurrentWeek();
+      total = 0;
+      last = "-";
+      count = 0;
+      weekStart = currentWeekStart;
+      localStorage.setItem("totalMinutes", total);
+      localStorage.setItem("lastActivity", last);
+      localStorage.setItem("count", count);
+      localStorage.setItem("weekStart", weekStart);
+    }
+
+    function renderHistory() {
+      weeklyRows.innerHTML = "";
+      const currentRow = document.createElement("tr");
+      [dateLabel(weekStart) + " (ปัจจุบัน)", total, count].forEach(value => {
+        const cell = document.createElement("td");
+        cell.textContent = value;
+        currentRow.appendChild(cell);
+      });
+      weeklyRows.appendChild(currentRow);
+
+      history.forEach(record => {
+        const row = document.createElement("tr");
+        [dateLabel(record.weekStart), record.total, record.count].forEach(value => {
+          const cell = document.createElement("td");
+          cell.textContent = value;
+          row.appendChild(cell);
+        });
+        weeklyRows.appendChild(row);
+      });
+    }
 
     function show() {
       totalEl.textContent = "สัปดาห์นี้รวม " + total + " นาที";
@@ -59,32 +158,44 @@
         message.className = "";
         message.textContent = "อีก " + (goal - total) + " นาทีจะครบเป้าหมาย";
       }
+      renderHistory();
     }
+
+    usernameInput.value = username;
+    usernameInput.addEventListener("input", function () {
+      username = usernameInput.value;
+      localStorage.setItem("username", username);
+    });
     show();
 
     document.querySelector("#addBtn").addEventListener("click", function () {
       const activity = document.querySelector("#activity").value;
       const minutes = Number(document.querySelector("#minutes").value);
-      if (minutes <= 0) {
+      if (!Number.isFinite(minutes) || minutes <= 0) {
+        message.className = "";
         message.textContent = "กรุณากรอกจำนวนนาทีให้มากกว่า 0";
         return;
       }
-      total = total + minutes;
+      total += minutes;
       last = activity + " " + minutes + " นาที";
+      count += 1;
       localStorage.setItem("totalMinutes", total);
-      count = count + 1;
       localStorage.setItem("lastActivity", last);
       localStorage.setItem("count", count);
+      document.querySelector("#minutes").value = "";
       show();
     });
 
     document.querySelector("#resetBtn").addEventListener("click", function () {
+      archiveCurrentWeek();
       total = 0;
       last = "-";
-      localStorage.removeItem("totalMinutes");
       count = 0;
-      localStorage.removeItem("lastActivity");
-      localStorage.removeItem("count");
+      weekStart = mondayOf(new Date()).toISOString();
+      localStorage.setItem("totalMinutes", total);
+      localStorage.setItem("lastActivity", last);
+      localStorage.setItem("count", count);
+      localStorage.setItem("weekStart", weekStart);
       show();
     });
   </script>
