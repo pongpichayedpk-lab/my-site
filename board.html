@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>กระดานข้อความห้อง ม.4/2</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #edf8f6;
+      --text: #183b3a;
+      --muted: #617b79;
+      --card: #ffffff;
+      --border: #c8dfdc;
+      --accent: #087f78;
+      --accent-text: #ffffff;
+      --button: #f4fbfa;
+      --shadow: rgba(15, 72, 68, .12);
+    }
+    body.dark-mode {
+      color-scheme: dark;
+      --page: #142321;
+      --text: #e5f3f1;
+      --muted: #a3bfbb;
+      --card: #203633;
+      --border: #42615c;
+      --accent: #45b8a8;
+      --accent-text: #102321;
+      --button: #294541;
+      --shadow: rgba(0, 0, 0, .25);
+    }
+    body { font-family: sans-serif; max-width: 560px; margin: 24px auto; padding: 0 16px; background: var(--page); color: var(--text); transition: background .2s, color .2s; }
+    h1 { color: var(--accent); margin-bottom: 4px; }
+    #info { color: var(--muted); }
+    ul { list-style: none; padding: 0; }
+    li { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin: 10px 0; box-shadow: 0 2px 6px var(--shadow); }
+    .message-text { line-height: 1.5; overflow-wrap: anywhere; margin-left: 6px; }
+    .message-name { display: block; color: var(--accent); font-weight: 700; margin-bottom: 3px; }
+    .message-content { margin-left: 12px; }
+    .message-time { display: block; margin-top: 5px; color: var(--muted); font-size: 0.82rem; }
+    .form { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    input, select, button { font: inherit; padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; }
+    input { background: var(--card); color: var(--text); }
+    #contentInput { flex: 1; min-width: 180px; }
+    #postBtn { background: var(--accent); color: var(--accent-text); border: 0; }
+    li button, #themeToggle { margin: 6px 0 0 8px; background: var(--button); color: var(--text); cursor: pointer; }
+    #themeToggle { margin: 0 0 8px; }
+    #owner { color: var(--accent); margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+  <h1>กระดานข้อความห้อง ม.4/2</h1>
+  <button id="themeToggle" type="button" aria-pressed="false">🌙 โหมดมืด</button>
+  <div class="form">
+    <input id="nameInput" type="text" placeholder="ชื่อเล่น" maxlength="30">
+    <input id="contentInput" type="text" placeholder="อยากบอกอะไรเพื่อน ๆ" maxlength="200">
+    <button id="postBtn">โพสต์</button>
+  </div>
+  <p id="info">กำลังโหลด...</p>
+  <ul id="list"></ul>
+  <p id="owner">นายพงษ์พิชเญศ พันธุสิทธิ์เสรี เลขที่ 17 ม.4/2</p>
+
+  <script>
+    const SUPABASE_URL = "https://ygddcthoxlvcwhbnefrk.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_OVab1pKjVKDJ2F_LrvgvdQ_4LkkgxOE";
+
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const info = document.querySelector("#info");
+    const themeToggle = document.querySelector("#themeToggle");
+
+    function setDarkMode(enabled) {
+      document.body.classList.toggle("dark-mode", enabled);
+      themeToggle.textContent = enabled ? "☀️ โหมดสว่าง" : "🌙 โหมดมืด";
+      themeToggle.setAttribute("aria-pressed", String(enabled));
+      localStorage.setItem("message-board-dark-mode", String(enabled));
+    }
+
+    setDarkMode(localStorage.getItem("message-board-dark-mode") === "true");
+    themeToggle.addEventListener("click", function () {
+      setDarkMode(!document.body.classList.contains("dark-mode"));
+    });
+
+    const list = document.querySelector("#list");
+
+    async function loadMessages() {
+      const { data, error } = await db
+        .from("messages")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        info.textContent = "โหลดไม่สำเร็จ: " + error.message;
+        return;
+      }
+
+      info.textContent = "มีทั้งหมด " + data.length + " ข้อความ";
+      if (data.length === 0) {
+        info.textContent = "ยังไม่มีข้อความ มาเป็นคนแรกที่โพสต์กัน!";
+      }
+      list.innerHTML = "";
+
+      for (const msg of data) {
+        const li = document.createElement("li");
+        const time = new Date(msg.created_at).toLocaleString("th-TH");
+        const messageText = document.createElement("div");
+        messageText.className = "message-text";
+
+        const messageName = document.createElement("strong");
+        messageName.className = "message-name";
+        messageName.textContent = msg.name;
+
+        const messageContent = document.createElement("div");
+        messageContent.className = "message-content";
+        messageContent.textContent = msg.content;
+        messageText.appendChild(messageName);
+        messageText.appendChild(messageContent);
+
+        const messageTime = document.createElement("time");
+        messageTime.className = "message-time";
+        messageTime.dateTime = msg.created_at;
+        messageTime.textContent = "🕒 " + time;
+
+        li.appendChild(messageText);
+        li.appendChild(messageTime);
+
+        const likeBtn = document.createElement("button");
+        likeBtn.textContent = "❤️ " + msg.likes;
+        likeBtn.addEventListener("click", function () {
+          likeMessage(msg);
+        });
+        li.appendChild(likeBtn);
+
+        const editBtn = document.createElement("button");
+        editBtn.textContent = "✏️ แก้ไข";
+        editBtn.addEventListener("click", function () {
+          editMessage(msg.id);
+        });
+        li.appendChild(editBtn);
+
+        const delBtn = document.createElement("button");
+        delBtn.textContent = "🗑️ ลบ";
+        delBtn.addEventListener("click", function () {
+          if (delBtn.textContent === "🗑️ ลบ") {
+            delBtn.textContent = "แน่ใจไหม? กดอีกครั้ง";
+          } else {
+            deleteMessage(msg.id);
+          }
+        });
+        li.appendChild(delBtn);
+        list.appendChild(li);
+      }
+    }
+
+    async function likeMessage(msg) {
+      const { error } = await db
+        .from("messages")
+        .update({ likes: msg.likes + 1 })
+        .eq("id", msg.id);
+
+      if (error) {
+        info.textContent = "กดถูกใจไม่สำเร็จ: " + error.message;
+        return;
+      }
+      loadMessages();
+    }
+
+    async function editMessage(id) {
+      const newText = contentInput.value.trim();
+      if (newText === "") {
+        info.textContent = "พิมพ์ข้อความใหม่ในช่องข้อความก่อน แล้วกดแก้ไข";
+        return;
+      }
+
+      const { error } = await db
+        .from("messages")
+        .update({ content: newText })
+        .eq("id", id);
+
+      if (error) {
+        info.textContent = "แก้ไขไม่สำเร็จ: " + error.message;
+        return;
+      }
+
+      contentInput.value = "";
+      loadMessages();
+    }
+
+    async function deleteMessage(id) {
+      const { error } = await db
+        .from("messages")
+        .delete()
+        .eq("id", id);
+
+      if (error) {
+        info.textContent = "ลบไม่สำเร็จ: " + error.message;
+        return;
+      }
+      loadMessages();
+    }
+
+    const nameInput = document.querySelector("#nameInput");
+    const contentInput = document.querySelector("#contentInput");
+
+    document.querySelector("#postBtn").addEventListener("click", async function () {
+      const name = nameInput.value.trim();
+      const content = contentInput.value.trim();
+
+      if (name === "" || content === "") {
+        info.textContent = "กรอกชื่อและข้อความให้ครบก่อนนะ";
+        return;
+      }
+
+      const { error } = await db
+        .from("messages")
+        .insert({ name: name, content: content });
+
+      if (error) {
+        info.textContent = "โพสต์ไม่สำเร็จ: " + error.message;
+        return;
+      }
+
+      contentInput.value = "";
+      loadMessages();
+    });
+
+    loadMessages();
+  </script>
+</body>
+</html>
